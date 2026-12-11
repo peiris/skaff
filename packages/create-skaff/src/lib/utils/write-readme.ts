@@ -124,7 +124,9 @@ ${dlx} shadcn@latest add <component>
 
 \`components.json\` points the \`utils\` alias at \`lib/utils/cn\` and the \`hooks\` alias at \`lib/hooks\`.
 `
-    : ""
+    : config.features.has("ui-sdk")
+      ? "\n## Adding UI\n\nImport React components from their individual entry points, such as `@ui-sdk/react/button`, and style them with Tailwind. See the [UI SDK React docs](https://ui-sdk.dev/docs/react).\n"
+      : ""
 }${databaseSection}${authSection}
 ## AI agents
 

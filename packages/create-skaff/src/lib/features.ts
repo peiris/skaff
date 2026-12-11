@@ -5,7 +5,8 @@ export const featureGroups: FeatureGroup[] = [
     title: "Styling",
     features: [
       { id: "typography", label: "Tailwind Typography", short: "Typography", description: "Prose styles for content" },
-      { id: "shadcn", label: "Shadcn/ui", short: "Shadcn/ui", description: "All components in Base-UI" },
+      { id: "ui-sdk", label: "UI SDK", short: "UI SDK", description: "Beta primitives · replaces shadcn" },
+      { id: "shadcn", label: "Shadcn/ui", short: "Shadcn/ui", description: "Base UI components · or UI SDK" },
     ],
   },
   {
@@ -28,4 +29,4 @@ export const featureGroups: FeatureGroup[] = [
 
 export const allFeatures: Feature[] = featureGroups.flatMap((group) => group.features);
 
-export const defaultFeatureIds: FeatureId[] = allFeatures.map((feature) => feature.id);
+export const defaultFeatureIds: FeatureId[] = allFeatures.filter((feature) => feature.id !== "ui-sdk").map((feature) => feature.id);

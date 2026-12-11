@@ -164,18 +164,18 @@ export default function ${component}() {
 }
 `;
 
-const retryButton = (shadcn: boolean) =>
-  shadcn
+const retryButton = (buttonModule: string) =>
+  buttonModule === "@/components/ui/button"
     ? `<Button onClick={retry}>Try again</Button>`
-    : `<button type="button" onClick={retry} className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background">
+    : `<${buttonModule ? "Button" : "button"} type="button" onClick={retry} className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background">
         Try again
-      </button>`;
+      </${buttonModule ? "Button" : "button"}>`;
 
-const errorSource = (shadcn: boolean) => `"use client";
+const errorSource = (buttonModule: string) => `"use client";
 
 import { ErrorPage } from "@/components/error-page";
 
-${shadcn ? 'import { Button } from "@/components/ui/button";\n' : ""}import { useEffect } from "react";
+${buttonModule ? `import { Button } from "${buttonModule}";\n` : ""}import { useEffect } from "react";
 
 export default function ErrorBoundary({ error, retry }: ${errorBoundaryProps}) {
   useEffect(() => {
@@ -184,17 +184,17 @@ export default function ErrorBoundary({ error, retry }: ${errorBoundaryProps}) {
 
   return (
     <ErrorPage code="${errorCopy.code}" title="${errorCopy.title}" description="${errorCopy.description}">
-      ${retryButton(shadcn)}
+      ${retryButton(buttonModule)}
     </ErrorPage>
   );
 }
 `;
 
-const globalErrorSource = (sansExport: string, shadcn: boolean) => `"use client";
+const globalErrorSource = (sansExport: string, buttonModule: string) => `"use client";
 
 import { ErrorPage } from "@/components/error-page";
 
-${shadcn ? 'import { Button } from "@/components/ui/button";\n' : ""}import { ${sansExport} } from "next/font/google";
+${buttonModule ? `import { Button } from "${buttonModule}";\n` : ""}import { ${sansExport} } from "next/font/google";
 import { useEffect } from "react";
 import "./globals.css";
 
@@ -210,7 +210,7 @@ export default function GlobalError({ error, retry }: ${errorBoundaryProps}) {
       <body className="flex min-h-full flex-col">
         <title>${errorCopy.title}</title>
         <ErrorPage code="${errorCopy.code}" title="${errorCopy.title}" description="${errorCopy.description}">
-          ${retryButton(shadcn)}
+          ${retryButton(buttonModule)}
         </ErrorPage>
       </body>
     </html>
@@ -272,6 +272,7 @@ const claudeSettingsSource = (run: string, exec: string) =>
 export function appShellFiles(config: ScaffoldConfig): FileMap {
   const shadcn = config.features.has("shadcn");
   const motion = config.features.has("motion");
+  const buttonModule = shadcn ? "@/components/ui/button" : config.features.has("ui-sdk") ? "@ui-sdk/react/button" : "";
   const withHeading = shadcn && config.shadcnPreset === "sera";
   const name = config.name === "." ? basename(projectDir(config)) : config.name;
   return {
@@ -280,8 +281,8 @@ export function appShellFiles(config: ScaffoldConfig): FileMap {
     "app/not-found.tsx": statusPageSource("NotFound", "404", "Page not found", "The page you are looking for does not exist or has moved."),
     "app/forbidden.tsx": statusPageSource("Forbidden", "403", "Access denied", "You do not have permission to view this page."),
     "app/unauthorized.tsx": statusPageSource("Unauthorized", "401", "Sign in required", "You need to be signed in to view this page."),
-    "app/error.tsx": errorSource(shadcn),
-    "app/global-error.tsx": globalErrorSource(fontMeta[config.font].googleExport, shadcn),
+    "app/error.tsx": errorSource(buttonModule),
+    "app/global-error.tsx": globalErrorSource(fontMeta[config.font].googleExport, buttonModule),
     "components/error-page.tsx": errorPageSource(shadcn),
     "components/section-container.tsx": sectionContainerSource(shadcn),
     ...(motion ? { "components/motion-reveal.tsx": motionRevealSource } : {}),

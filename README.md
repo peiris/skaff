@@ -38,11 +38,12 @@ Setting up a new Next.js project usually means an hour of installing packages, c
 - **[agent-browser](https://agent-browser.dev)** — installed with its browser downloaded, so AI agents can test your app in a real browser
 - **A README for your new app** — explaining what's inside and how to run it
 
-**Optional extras** (all turned on by default, switch off what you don't need):
+**Optional extras** (shadcn/ui is the default UI library. Choose UI SDK to switch libraries, or deselect both):
 
 | Extra | What it's for | What gets installed and configured |
 | --- | --- | --- |
 | [shadcn/ui](https://ui.shadcn.com) | A full set of UI components (buttons, dialogs, forms…) plus light/dark mode | `shadcn init` with your preset, icons and font; every component added; aliases set to `lib/utils/cn` and `lib/hooks`; [`next-themes`](https://github.com/pacocoursey/next-themes); the shadcn lint plugin and agent skill |
+| [UI SDK](https://ui-sdk.dev/docs/react) | Beta React components and composable behaviors styled with Tailwind | `@ui-sdk/react`, `@ui-sdk/core`, and the official `ui-sdk` agent skill |
 | [Better Auth](https://better-auth.com) | Sign in with Google or GitHub, with a protected dashboard page | `better-auth` with SQLite, `/sign-in` and `/dashboard` routes, a `proxy.ts` route guard, sign-in/sign-out components, `.env.local` keys, and `auth migrate` run for you |
 | [Drizzle ORM](https://orm.drizzle.team) | A type-safe database for your own data | `drizzle-orm` on SQLite (`better-sqlite3`), `lib/db/client.ts` and `lib/db/schema.ts`, `drizzle.config.ts`, and `db:push` / `db:generate` / `db:migrate` / `db:studio` scripts. With Better Auth on, the auth tables are generated as a Drizzle schema and pushed for you |
 | [TanStack Query](https://tanstack.com/query) | Fetching and caching data from APIs | `@tanstack/react-query` + devtools, with a provider in the layout |

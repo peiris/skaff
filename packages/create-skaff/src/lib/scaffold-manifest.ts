@@ -47,6 +47,7 @@ export function scaffoldManifest(config: ScaffoldConfig): ScaffoldManifest {
           },
         ]
       : []),
+    ...(has("ui-sdk") ? [{ name: "UI SDK", role: "React components and core behaviors, styled with Tailwind", url: "https://ui-sdk.dev/docs/react" }] : []),
     { name: iconLibraryMeta[iconLibrary].label, role: `Icons from ${iconLibraryMeta[iconLibrary].description}`, url: iconLibraryMeta[iconLibrary].url },
     { name: fontMeta[font].label, role: "Base font, loaded through next/font as --font-sans", url: "https://fonts.google.com" },
     ...(has("motion") ? [{ name: "Motion", role: "Animation, with a MotionReveal wrapper for scroll-in sections", url: "https://motion.dev" }] : []),

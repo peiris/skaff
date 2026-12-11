@@ -24,7 +24,15 @@ Look up only what the edit can't be written without, then write it.
 
 ### Check the API before building behaviour
 
-`components/ui` wraps Base UI. Before adding/changing behaviour (open/close, hover/focus, positioning, delays, keyboard nav, typeahead, portals, animation state, form wiring), read `node_modules/@base-ui/react/docs/react/components/` and `.../handbook/` — it's almost always an existing prop, part, or data attribute. Same for Next.js: read `node_modules/next/dist/docs/` before hand-rolling navigation, caching, data loading, metadata, redirects, image/font handling. Don't trust memory of either API — read the file. Custom implementations only after docs prove the built-in can't, noted in one line.
+Read `node_modules/next/dist/docs/` before implementing navigation, caching, data loading, metadata, redirects, or image and font handling.
+
+### Base UI components
+
+`components/ui` wraps Base UI. Before adding/changing behaviour (open/close, hover/focus, positioning, delays, keyboard nav, typeahead, portals, animation state, form wiring), read `node_modules/@base-ui/react/docs/react/components/` and `.../handbook/` — it's almost always an existing prop, part, or data attribute.
+
+### UI SDK components
+
+Follow the installed ui-sdk skill and read `node_modules/@ui-sdk/react/docs/llms.txt`. Import components from their individual React entry points. For custom primitives, consult `core.md` and `rendering.md` in the same docs directory.
 
 ### Browser checks go through agent-browser
 
@@ -140,7 +148,7 @@ Brand name, tagline, description and URL live in `lib/site.ts` and are imported,
 
 ### Colour is semantic tokens only
 
-Use the shadcn tokens (`bg-background`, `text-foreground`, `text-muted-foreground`, `bg-card`, `border-border`, `bg-primary`) and nothing else — no palette classes like `zinc-50`, no hex, no `dark:` overrides on colour, since the tokens already flip. Headings use `font-heading`; body text inherits `font-sans`.
+Use the project’s semantic tokens (`bg-background`, `text-foreground`, `text-muted-foreground`, `bg-card`, `border-border`, `bg-primary`) and nothing else — no palette classes like `zinc-50`, no hex, no `dark:` overrides on colour, since the tokens already flip. Headings use `font-heading`; body text inherits `font-sans`.
 
 ### URL state goes through nuqs
 

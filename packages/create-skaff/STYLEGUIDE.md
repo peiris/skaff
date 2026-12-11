@@ -58,7 +58,7 @@ One cell size. Hierarchy = weight × colour × position, plus **small caps** for
 
 **Small caps** — helper hints (`ℹ …`, `⚠ …`) and the version string are set in Unicode small capitals: `ʏᴏᴜ ᴄᴀɴ ᴜꜱᴇ . ꜰᴏʀ ᴛʜᴇ ᴄᴜʀʀᴇɴᴛ ꜰᴏʟᴅᴇʀ`. Glyphs sit at x-height, so the line reads ~70 % the size of body text, in every terminal. Mapping in `lib/small-caps.ts`: a–z → `ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ`; digits, punctuation and the `ℹ` / `⚠` icons unchanged. Never for anything the user types, copies or must act on.
 
-**Why not kitty's text-sizing protocol (OSC 66).** It can render real half-height text, but it is implemented only by kitty ≥ 0.40 and foot; Terminal.app and the VS Code terminal were tested and swallow the whole sequence, text included; Ghostty is in progress, tmux has an open PR, WezTerm/iTerm2/Warp have nothing. Users run `npx create-skaff` in whatever terminal they have, so nothing in this TUI depends on OSC 66, and OpenTUI 0.5.x has no support for it anyway. Revisit when Ghostty and VS Code ship it. Sources: [spec](https://sw.kovidgoyal.net/kitty/text-sizing-protocol/) · [Ghostty](https://github.com/ghostty-org/ghostty/issues/10333) · [tmux PR](https://github.com/tmux/tmux/pull/5691)
+**Why not kitty's text-sizing protocol (OSC 66).** It can render real half-height text, but it is implemented only by kitty ≥ 0.40 and foot; Terminal.app and the VS Code terminal were tested and swallow the whole sequence, text included; Ghostty is in progress, tmux has an open PR, WezTerm/iTerm2/Warp have nothing. Users run `npx create-skaff` in whatever terminal they have, so nothing in this TUI depends on OSC 66. Revisit when Ghostty and VS Code ship it. Sources: [spec](https://sw.kovidgoyal.net/kitty/text-sizing-protocol/) · [Ghostty](https://github.com/ghostty-org/ghostty/issues/10333) · [tmux PR](https://github.com/tmux/tmux/pull/5691)
 
 | Role | shadcn | TUI |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ blank (2 rows; 1 on a tall screen)
 buttons, large (3 rows, 40px visible): secondary [Esc] Back · 2 cols · primary Continue ↵
 ```
 
-Fixed cost is 13 rows, so content is normally at most 9 rows with 2 rows of page padding to spare. A screen that needs more gives back the top row, one row of the gap under the logo, then one row of the gap above the buttons: that leaves **13 content rows at 80 × 24**. A screen taller still (Features 15, Theme 17, Font 19 content rows) drops the logo and version, then the gap above the buttons, which leaves **19 content rows at 80 × 24**; the logo is back as soon as the terminal has the rows. `screen-frame.tsx` does this from the terminal height. Nothing scrolls.
+Fixed cost is 13 rows, so content is normally at most 9 rows with 2 rows of page padding to spare. A screen that needs more gives back the top row, one row of the gap under the logo, then one row of the gap above the buttons: that leaves **13 content rows at 80 × 24**. A screen taller still (Features 17, Theme 17, Font 19 content rows) drops the logo and version, then the gap above the buttons, which leaves **19 content rows at 80 × 24**; the logo is back as soon as the terminal has the rows. `screen-frame.tsx` does this from the terminal height. Nothing scrolls.
 
 | # | Screen | Prompt | Content | Primary |
 | --- | --- | --- | --- | --- |
@@ -97,7 +97,7 @@ Fixed cost is 13 rows, so content is normally at most 9 rows with 2 rows of page
 | 2 | Package manager | Which package manager are you using? | 4 choice cards; hint `ℹ detected pnpm 10.4 on this machine` or warning `⚠ bun was not found on this machine` (state 2b) | Continue ↵ |
 | 3 | Icon library | Which icon library do you want? | 2 choice cards (14 × 6, same as screen 2), no hint | Continue ↵ |
 | 4 | Font | Which font do you want to use? | one column of joined radio option cards, names only, all 9 shown (19 rows; no logo below 29 rows), no hint | Continue ↵ |
-| 5 | Features | What should we set up? | one column of joined checkbox option cards, all 7 shown (15 rows; no logo below 26 rows); hint `ℹ ᴘʀᴇꜱꜱ [Space] ᴛᴏ ꜱᴇʟᴇᴄᴛ ɪᴛᴇᴍꜱ` | Continue ↵ |
+| 5 | Features | What should we set up? | one column of joined checkbox option cards, all 8 shown (17 rows; no logo below 28 rows); shadcn/ui and UI SDK are alternatives; hint `ℹ ᴘʀᴇꜱꜱ [Space] ᴛᴏ ꜱᴇʟᴇᴄᴛ ɪᴛᴇᴍꜱ` | Continue ↵ |
 | 6 | Theme | Which shadcn/ui preset? | one column of joined radio option cards, all 8 shown (17 rows; no logo below 27 rows), descriptions right-aligned, no hint | Continue ↵ |
 | 7 | Review | Ready to generate my-website? | 4-row summary (Project / Design / Features / Always) | ✦ Generate ↵ |
 | 8 | Progress | Generating my-website… | 5-row window (2 done · running · 2 pending) + bar row | none; hint says ctrl+c |
@@ -107,7 +107,7 @@ Lists and summaries sit in a centred 62-col block (option cards: 63 cols). Cards
 
 ## 5. Components
 
-Every component is an OpenTUI primitive with props that exist in `@opentui/core` 0.5.x (`box`, `text`, `input`, `scrollbox`, `ascii-font`, `image`). If a value below can't be expressed with those props, the guide is wrong — fix the guide.
+Every component is an OpenTUI primitive with props that exist in the installed `@opentui/core` (`box`, `text`, `input`, `scrollbox`, `ascii-font`, `image`). If a value below can't be expressed with those props, the guide is wrong — fix the guide.
 
 ### Button — shadcn `h-9 px-4 rounded-md text-sm font-medium`
 
@@ -169,7 +169,7 @@ One design for all three screens: bordered cards that share their border lines, 
 | | Cells |
 | --- | --- |
 | Height | 2 rows per grid row + 1 closing line. The shared line is the separator; there is no gap |
-| Columns | one: a single-column list, 61-col cells, 63 wide. Features is 15 rows, Theme 17, Font 19. (`option-card-grid.tsx` can draw more columns with `┬ ┼ ┴`; no screen uses that) |
+| Columns | one: a single-column list, 61-col cells, 63 wide. Features is 17 rows, Theme 17, Font 19. (`option-card-grid.tsx` can draw more columns with `┬ ┼ ┴`; no screen uses that) |
 | Padding | 1 col each side of a cell, inside the lines |
 | Marker lane | 3 cols: marker + 2 spaces. Radio `●` / `○`, checkbox `◼` / `◻` (`◉` is banned: it renders larger than `○` in most fonts). Ticked or selected `accent`, otherwise `dim` |
 | Label lane | 22 cols, fixed |
@@ -244,5 +244,5 @@ Logos are images, never emoji. Where the terminal cannot draw pixels (`resolveIm
 2. Is every spacing value one of: 0, 1 row; 1, 2, 3 cols?
 3. Is there exactly one `accent` focus element?
 4. Are lanes fixed-width (3 / 22 / rest) so rows align across the list?
-5. Is every prop something `@opentui/core` 0.5.x exposes? Check `renderables/*.d.ts` in `node_modules`, not memory.
+5. Is every prop something the installed `@opentui/core` exposes? Check `renderables/*.d.ts` in `node_modules`, not memory.
 6. Does the Paper mock use the tokens (`--color-*`, `--spacing-col`, `--spacing-row`) rather than raw values?

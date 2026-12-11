@@ -14,6 +14,11 @@ const exists = (path: string) =>
 
 // Rule sections that only apply when their feature was picked.
 const featureSections: [FeatureId, string][] = [
+  ["shadcn", "Use the registry before writing a primitive"],
+  ["shadcn", "A Button that navigates is a Link"],
+  ["shadcn", "Size comes from the size prop"],
+  ["shadcn", "Base UI components"],
+  ["ui-sdk", "UI SDK components"],
   ["nuqs", "URL state goes through nuqs"],
   ["drizzle", "Database access goes through Drizzle"],
 ];

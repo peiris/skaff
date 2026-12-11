@@ -87,6 +87,7 @@ export function buildScaffoldSteps(config: ScaffoldConfig): ScaffoldStep[] {
     ...(has("nuqs") ? ["nuqs"] : []),
     ...(has("tanstackQuery") ? ["@tanstack/react-query", "@tanstack/react-query-devtools"] : []),
     ...(shadcn ? ["next-themes"] : []),
+    ...(has("ui-sdk") ? ["@ui-sdk/react", "@ui-sdk/core"] : []),
     ...iconLibraryMeta[config.iconLibrary].packages,
   ];
 
@@ -220,6 +221,7 @@ export function buildScaffoldSteps(config: ScaffoldConfig): ScaffoldStep[] {
     step("agents", "Claude + Codex config", write("append project rules to AGENTS.md, ensure CLAUDE.md points at it", () => writeAgentConfig(dir, config))),
     skillsStep({ id: "next", repo: "https://github.com/vercel/next.js/tree/canary/skills", skills: ["*"] }),
     skillsStep({ id: "vercel", repo: "vercel-labs/agent-skills", skills: ["vercel-composition-patterns", "vercel-react-best-practices"] }),
+    ...(has("ui-sdk") ? [skillsStep({ id: "ui-sdk", repo: "vercel-labs/ui", skills: ["ui-sdk"] })] : []),
     ...(shadcn ? [skillsStep({ id: "shadcn", repo: "shadcn-ui/ui", skills: ["shadcn"] })] : []),
     step(
       "agent-browser",

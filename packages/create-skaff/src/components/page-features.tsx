@@ -1,6 +1,6 @@
 import { useKeyboard } from "@opentui/react";
 import { useState } from "react";
-import { allFeatures } from "@/lib/features";
+import { allFeatures, defaultFeatureIds } from "@/lib/features";
 import { palette } from "@/lib/palette";
 import { smallCaps } from "@/lib/small-caps";
 import { OptionCardGrid } from "@/components/option-card-grid";
@@ -14,14 +14,23 @@ const everything = allFeatures.map((feature) => feature.id);
 export function PageFeatures({ features, onFeatures, onBack, onContinue }: PageFeaturesProps) {
   const [focus, setFocus] = useState(0);
 
-  const toggle = (id: FeatureId) =>
-    onFeatures(everything.filter((item) => (item === id ? !features.includes(item) : features.includes(item))));
+  const toggle = (id: FeatureId) => {
+    const selected = new Set(features);
+    if (selected.has(id)) {
+      selected.delete(id);
+    } else {
+      if (id === "shadcn") selected.delete("ui-sdk");
+      if (id === "ui-sdk") selected.delete("shadcn");
+      selected.add(id);
+    }
+    onFeatures(everything.filter((item) => selected.has(item)));
+  };
 
   useKeyboard((key) => {
     if (key.name === "space") {
       toggle(everything[focus]);
     } else if (key.name === "a") {
-      onFeatures(everything);
+      onFeatures(features.includes("ui-sdk") ? everything.filter((id) => id !== "shadcn") : defaultFeatureIds);
     } else if (key.name === "n") {
       onFeatures([]);
     }
