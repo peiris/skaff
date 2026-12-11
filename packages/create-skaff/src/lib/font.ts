@@ -12,4 +12,7 @@ export const fontMeta: Record<Font, FontMeta> = {
   "geist-mono": { label: "Geist Mono", googleExport: "Geist_Mono" },
 };
 
-export const fonts = (Object.keys(fontMeta) as Font[]).map((value) => ({ value, label: fontMeta[value].label }));
+export const fonts = (Object.keys(fontMeta) as Font[]).map((value) => ({
+  value,
+  label: fontMeta[value].label,
+}));

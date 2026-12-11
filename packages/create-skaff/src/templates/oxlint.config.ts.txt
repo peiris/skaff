@@ -7,7 +7,7 @@ import react from "ultracite/oxlint/react";
 
 export default defineConfig({
   extends: [core, react, next{{shadcnExtend}}, antiSlop],
-  ignorePatterns: [...(core.ignorePatterns ?? []), "**/.claude/**", "**/.agents/**", "**/drizzle/**", "**/.drizzle/**", "**/components/ui/**"],
+  ignorePatterns: [...(core.ignorePatterns ?? []), "**/.claude/**", "**/.agents/**", "**/drizzle/**", "**/.drizzle/**", "**/components/ui/**", "lib/db/auth-schema.ts"{{shadcnGenerated}}],
   {{shadcnJsPlugins}}categories: {
     correctness: "error",
   },
@@ -28,6 +28,10 @@ export default defineConfig({
     "react/hook-use-state": "off",
   },
   overrides: [
+    {
+      files: ["lib/db/schema.ts"],
+      rules: { "unicorn/no-empty-file": "off" },
+    },
     {
       files: ["**/lib/hooks/use-mobile.ts"],
       rules: {

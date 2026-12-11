@@ -120,6 +120,8 @@ const nextConfigSource = (auth: boolean) => `${auth ? 'import { withEmulate } fr
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  partialPrefetching: true,
+  turbopack: { rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
   experimental: {
     authInterrupts: true,
   },

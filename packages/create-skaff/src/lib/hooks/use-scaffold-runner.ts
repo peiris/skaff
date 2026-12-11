@@ -5,6 +5,7 @@ import type { RunnerState, StepState } from "@/types/step-state";
 
 export function useScaffoldRunner(config: ScaffoldConfig): RunnerState {
   const [plan] = useState(() => buildScaffoldSteps(config));
+  const [startedAt] = useState(() => Date.now());
   const [steps, setSteps] = useState<StepState[]>(() =>
     plan.map((step) => ({
       id: step.id,
@@ -12,6 +13,7 @@ export function useScaffoldRunner(config: ScaffoldConfig): RunnerState {
       status: config.dryRun ? "done" : "pending",
       lastLine: "",
       detail: config.dryRun ? step.describe : "",
+      seconds: null,
     })),
   );
   const [finished, setFinished] = useState(config.dryRun);
@@ -26,15 +28,17 @@ export function useScaffoldRunner(config: ScaffoldConfig): RunnerState {
 
     const run = async () => {
       for (const step of plan) {
+        const began = Date.now();
         patch(step.id, { status: "running" });
         const result = await step.run((line) => patch(step.id, { lastLine: line }));
+        const seconds = (Date.now() - began) / 1000;
         if (!result.ok) {
-          patch(step.id, { status: "failed" });
+          patch(step.id, { status: "failed", seconds });
           setError(result.output.trim().split("\n").slice(-12).join("\n"));
           setFinished(true);
           return;
         }
-        patch(step.id, { status: "done", lastLine: "" });
+        patch(step.id, { status: "done", lastLine: "", seconds });
       }
       setFinished(true);
     };
@@ -42,5 +46,5 @@ export function useScaffoldRunner(config: ScaffoldConfig): RunnerState {
     run();
   }, []);
 
-  return { steps, finished, error };
+  return { steps, finished, error, startedAt };
 }

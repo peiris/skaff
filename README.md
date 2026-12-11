@@ -1,10 +1,10 @@
-![The skaff terminal wizard: project name, package manager, icon library and font answered, now picking what to set up](https://raw.githubusercontent.com/peiris/skaff/main/packages/create-skaff/demo/skaff.png)
+![The skaff terminal wizard: a Features page of clickable cards, a step indicator across the top, and a live summary of your build on the right](https://raw.githubusercontent.com/peiris/skaff/main/packages/create-skaff/demo/skaff.png)
 
 # Skaff
 
 **Start a new Next.js app with the boring setup already done.**
 
-Run one command, answer a few questions, and get a ready-to-build project: styling, UI components, linting, error pages, sign-in, and AI coding assistant setup — all installed and connected for you.
+Run one command, click or arrow through a few screens of cards, and get a ready-to-build project: styling, UI components, linting, error pages, sign-in, and AI coding assistant setup — all installed and connected for you.
 
 ```sh
 npx create-skaff@latest
@@ -34,7 +34,7 @@ Setting up a new Next.js project usually means an hour of installing packages, c
 - **[Tailwind CSS v4](https://tailwindcss.com)** — with extra `@theme` tokens for breakpoints, container widths, and a text scale
 - **Ready-made pages** — root layout with your chosen [Google font](https://fonts.google.com), a landing page, and `not-found`, `forbidden`, `unauthorized`, `error` and `global-error` pages built on shared `ErrorPage` and `SectionContainer` components; `lib/site.ts` for site metadata
 - **Linting and formatting** — [Ultracite](https://ultracite.ai) ([Oxlint](https://oxc.rs/docs/guide/usage/linter) + [Oxfmt](https://oxc.rs/docs/guide/usage/formatter)) with the `anti-slop` plugin, React and Next.js rules, `.vscode/settings.json`, and a `typecheck` script
-- **AI assistant setup** — `AGENTS.md` with coding rules, `CLAUDE.md` pointing to it, `.claude/settings.json`, and [Claude Code](https://www.claude.com/product/claude-code) and [Codex](https://developers.openai.com/codex) skills from [`vercel-labs/next.js-experimental`](https://github.com/vercel-labs/next.js-experimental), [`vercel-labs/agent-skills`](https://github.com/vercel-labs/agent-skills) and [`vercel-labs/agent-browser`](https://github.com/vercel-labs/agent-browser)
+- **AI assistant setup** — `AGENTS.md` with coding rules, `CLAUDE.md` pointing to it, `.claude/settings.json`, and [Claude Code](https://www.claude.com/product/claude-code) and [Codex](https://developers.openai.com/codex) skills from [the Next.js repository](https://github.com/vercel/next.js/tree/canary/skills), [`vercel-labs/agent-skills`](https://github.com/vercel-labs/agent-skills) and [`vercel-labs/agent-browser`](https://github.com/vercel-labs/agent-browser)
 - **[agent-browser](https://agent-browser.dev)** — installed with its browser downloaded, so AI agents can test your app in a real browser
 - **A README for your new app** — explaining what's inside and how to run it
 
@@ -44,6 +44,7 @@ Setting up a new Next.js project usually means an hour of installing packages, c
 | --- | --- | --- |
 | [shadcn/ui](https://ui.shadcn.com) | A full set of UI components (buttons, dialogs, forms…) plus light/dark mode | `shadcn init` with your preset, icons and font; every component added; aliases set to `lib/utils/cn` and `lib/hooks`; [`next-themes`](https://github.com/pacocoursey/next-themes); the shadcn lint plugin and agent skill |
 | [Better Auth](https://better-auth.com) | Sign in with Google or GitHub, with a protected dashboard page | `better-auth` with SQLite, `/sign-in` and `/dashboard` routes, a `proxy.ts` route guard, sign-in/sign-out components, `.env.local` keys, and `auth migrate` run for you |
+| [Drizzle ORM](https://orm.drizzle.team) | A type-safe database for your own data | `drizzle-orm` on SQLite (`better-sqlite3`), `lib/db/client.ts` and `lib/db/schema.ts`, `drizzle.config.ts`, and `db:push` / `db:generate` / `db:migrate` / `db:studio` scripts. With Better Auth on, the auth tables are generated as a Drizzle schema and pushed for you |
 | [TanStack Query](https://tanstack.com/query) | Fetching and caching data from APIs | `@tanstack/react-query` + devtools, with a provider in the layout |
 | [Motion](https://motion.dev) | Animations | `motion` |
 | [nuqs](https://nuqs.dev) | Keeping things like filters and tabs in the page URL | `nuqs`, plus an `AGENTS.md` rule that URL state goes through it |
@@ -157,8 +158,8 @@ my-app/
 ├── CLAUDE.md                               @AGENTS.md
 ├── README.md                               generated for your app
 ├── next.config.ts                          cacheComponents, authInterrupts ([Better Auth] withEmulate)
-├── oxlint.config.ts
-├── oxfmt.config.ts
+├── oxlint.config.mts
+├── oxfmt.config.mts
 ├── proxy.ts                                [Better Auth] redirects between /sign-in and /dashboard
 ├── .env.local                              [Better Auth] AUTH_EMULATE=true and OAuth keys
 ├── .gitignore

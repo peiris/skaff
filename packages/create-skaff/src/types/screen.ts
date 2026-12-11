@@ -1,1 +1,1 @@
-export type Screen = "name" | "packageManager" | "iconLibrary" | "font" | "features" | "shadcnPreset" | "confirm" | "progress";
+export type Screen = "project" | "manager" | "icons" | "font" | "features" | "theme" | "review" | "progress";

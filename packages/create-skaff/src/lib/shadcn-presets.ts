@@ -3,19 +3,20 @@ import type { IconLibrary } from "@/types/icon-library";
 import type { ShadcnPreset, ShadcnPresetMeta } from "@/types/shadcn-preset";
 
 export const shadcnPresetMeta: Record<ShadcnPreset, ShadcnPresetMeta> = {
-  maia: { label: "Maia", baseColor: "neutral" },
-  nova: { label: "Nova", baseColor: "neutral" },
-  vega: { label: "Vega", baseColor: "neutral" },
-  lyra: { label: "Lyra", baseColor: "neutral" },
-  mira: { label: "Mira", baseColor: "neutral" },
-  luma: { label: "Luma", baseColor: "neutral" },
-  sera: { label: "Sera", baseColor: "taupe", fontHeading: "playfair-display" },
-  rhea: { label: "Rhea", baseColor: "neutral" },
+  maia: { label: "Maia", baseColor: "neutral", description: "Soft, rounded" },
+  nova: { label: "Nova", baseColor: "neutral", description: "Sharp" },
+  vega: { label: "Vega", baseColor: "neutral", description: "Bold contrast" },
+  lyra: { label: "Lyra", baseColor: "neutral", description: "Minimal" },
+  mira: { label: "Mira", baseColor: "neutral", description: "Balanced" },
+  luma: { label: "Luma", baseColor: "neutral", description: "Light, bright" },
+  sera: { label: "Sera", baseColor: "taupe", fontHeading: "playfair-display", description: "Editorial" },
+  rhea: { label: "Rhea", baseColor: "neutral", description: "Dense, data" },
 };
 
 export const shadcnPresets = (Object.keys(shadcnPresetMeta) as ShadcnPreset[]).map((value) => ({
   value,
   label: shadcnPresetMeta[value].label,
+  description: shadcnPresetMeta[value].description,
 }));
 
 // shadcn init has no icon-library or font flags; a named preset is expanded internally to this

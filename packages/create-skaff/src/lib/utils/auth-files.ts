@@ -1,16 +1,17 @@
 import { authConfigPath, authProviders } from "@/lib/auth-providers";
 import type { FileMap } from "@/types/file-map";
 
-const authSource = `import { betterAuth } from "better-auth";
-import { nextCookies } from "better-auth/next-js";
+// Plain SQLite by default; with Drizzle the same sqlite.db goes through the Drizzle adapter.
+const authSource = (drizzle: boolean) => `import { betterAuth } from "better-auth";
+${drizzle ? 'import { drizzleAdapter } from "better-auth/adapters/drizzle";\n' : ""}import { nextCookies } from "better-auth/next-js";
 import { genericOAuth } from "better-auth/plugins";
-import Database from "better-sqlite3";
-import { emulatedProviders } from "@/lib/auth/emulated-providers";
-
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+${drizzle ? "" : 'import Database from "better-sqlite3";\n'}import { emulatedProviders } from "@/lib/auth/emulated-providers";
+${drizzle ? 'import { account, session, user, verification } from "@/lib/db/auth-schema";\nimport { db } from "@/lib/db/client";\n' : ""}
 const emulated = process.env.AUTH_EMULATE === "true";
 
 export const auth = betterAuth({
-  database: new Database("sqlite.db"),
+  database: ${drizzle ? 'drizzleAdapter(db, { provider: "sqlite", schema: { account, session, user, verification } })' : 'new Database("sqlite.db")'},
   socialProviders: emulated
     ? {}
     : {
@@ -24,7 +25,7 @@ ${authProviders
   )
   .join("\n")}
       },
-  plugins: [...(emulated ? [genericOAuth({ config: emulatedProviders })] : []), nextCookies()],
+  plugins: [...(emulated && process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD ? [genericOAuth({ config: emulatedProviders })] : []), nextCookies()],
 });
 `;
 
@@ -375,9 +376,14 @@ export default function DashboardPage() {
 }
 `;
 
-export function authFiles(shadcn: boolean): FileMap {
+export const authSchemaConfigSource = `import { betterAuth } from "better-auth";
+
+export const auth = betterAuth({});
+`;
+
+export function authFiles(shadcn: boolean, drizzle: boolean): FileMap {
   return {
-    [authConfigPath]: authSource,
+    [authConfigPath]: authSource(drizzle),
     "lib/auth/client.ts": authClientSource,
     "lib/auth/emulated-providers.ts": emulatedProvidersSource,
     "lib/auth/emulated-accounts.ts": emulatedAccountsSource,

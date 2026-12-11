@@ -17,6 +17,13 @@ export const authProviders = [
 
 export const authConfigPath = "lib/auth/server.ts";
 
+// With Drizzle, Better Auth's tables are generated into this file by `auth generate`.
+export const authSchemaPath = "lib/db/auth-schema.ts";
+
+// A config with no database, used once to generate the schema before lib/auth/server.ts
+// (which imports that schema) can load.
+export const authSchemaConfigPath = "auth-schema.config.ts";
+
 export const authEnvKeys = authProviders.flatMap((provider) => [
   `${provider.envPrefix}_CLIENT_ID`,
   `${provider.envPrefix}_CLIENT_SECRET`,

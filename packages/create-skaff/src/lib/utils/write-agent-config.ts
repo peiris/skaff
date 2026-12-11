@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { packageManagerCommands } from "@/lib/package-manager";
 import rulesTemplate from "@/templates/agent-rules.md" with { type: "text" };
 import ultraciteTemplate from "@/templates/ultracite-rules.md" with { type: "text" };
+import type { FeatureId } from "@/types/feature";
 import type { ScaffoldConfig } from "@/types/scaffold-config";
 
 const exists = (path: string) =>
@@ -10,6 +11,12 @@ const exists = (path: string) =>
     () => true,
     () => false,
   );
+
+// Rule sections that only apply when their feature was picked.
+const featureSections: [FeatureId, string][] = [
+  ["nuqs", "URL state goes through nuqs"],
+  ["drizzle", "Database access goes through Drizzle"],
+];
 
 const dropSection = (text: string, heading: string) => text.replace(new RegExp(`### ${heading}[\\s\\S]*?(?=\\n### |\\n## )`), "");
 
@@ -22,7 +29,7 @@ export async function writeAgentConfig(projectDir: string, config: ScaffoldConfi
       .replaceAll("{{shadcnStyle}}", `base-${config.shadcnPreset}`)
       .replaceAll("{{run}}", pm.run);
   const rules = [
-    fill(config.features.has("nuqs") ? rulesTemplate : dropSection(rulesTemplate, "URL state goes through nuqs")),
+    fill(featureSections.reduce((text, [feature, heading]) => (config.features.has(feature) ? text : dropSection(text, heading)), rulesTemplate)),
     fill(ultraciteTemplate),
   ]
     .map((section) => section.trim())

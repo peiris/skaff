@@ -1,8 +1,5 @@
-import { defineConfig, type SortImportsConfig } from "oxfmt";
+import { defineConfig } from "oxfmt";
 import ultracite from "ultracite/oxfmt";
-
-const inheritedSortImports: SortImportsConfig =
-  ultracite.sortImports === true || !ultracite.sortImports ? {} : ultracite.sortImports;
 
 export default defineConfig({
   ...ultracite,
@@ -11,7 +8,7 @@ export default defineConfig({
   semi: false,
   trailingComma: "none",
   sortImports: {
-    ...inheritedSortImports,
+    ...ultracite.sortImports,
     newlinesBetween: false,
     customGroups: [{ groupName: "wildcard", modifiers: ["wildcard"] }],
     groups: [

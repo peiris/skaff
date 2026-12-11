@@ -25,6 +25,7 @@
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
   "emmet.showExpandedAbbreviation": "never",
+  "terminal.integrated.enableImages": true,
   "js/ts.tsdk.path": "node_modules/typescript/lib",
   "js/ts.tsdk.promptToUseWorkspaceVersion": true
 }

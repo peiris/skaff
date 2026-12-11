@@ -1,0 +1,1 @@
+export const isValidProjectName = (name: string) => name === "." || /^[a-z0-9][a-z0-9._-]*$/.test(name);

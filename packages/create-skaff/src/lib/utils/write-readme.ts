@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { authConfigPath } from "@/lib/auth-providers";
+import { authConfigPath, authSchemaPath } from "@/lib/auth-providers";
 import { landingRemoval, scaffoldManifest } from "@/lib/scaffold-manifest";
 import { projectDir } from "@/lib/scaffold-config";
 import type { ManifestTreeNode } from "@/types/scaffold-manifest";
@@ -18,16 +18,26 @@ export async function writeReadme(config: ScaffoldConfig): Promise<void> {
   const manifest = scaffoldManifest(config);
   const { run, dlx, exec } = manifest.packageManager;
   const shadcn = config.features.has("shadcn");
+  const drizzle = config.features.has("drizzle");
 
   const authSection = manifest.auth
     ? `
 ## Authentication
 
-Better Auth is configured in \`lib/auth/server.ts\` and \`lib/auth/client.ts\`, served from \`app/api/auth/[...all]/route.ts\`. Sessions live in \`sqlite.db\` (git-ignored); re-run the migration after changing plugins:
+Better Auth is configured in \`lib/auth/server.ts\` and \`lib/auth/client.ts\`, served from \`app/api/auth/[...all]/route.ts\`. ${
+        drizzle
+          ? `Sessions live in \`sqlite.db\` (git-ignored) through the Drizzle adapter; the tables are generated into \`${authSchemaPath}\`. After changing plugins, regenerate that file and apply it:
+
+\`\`\`bash
+${dlx} auth@latest generate --yes --config ${authConfigPath} --output ${authSchemaPath}
+${run} db:push
+\`\`\``
+          : `Sessions live in \`sqlite.db\` (git-ignored); re-run the migration after changing plugins:
 
 \`\`\`bash
 ${dlx} auth@latest migrate --yes --config ${authConfigPath}
-\`\`\`
+\`\`\``
+      }
 
 ### Emulated providers (default)
 
@@ -51,6 +61,23 @@ ${manifest.auth.providers
 Once you no longer need the emulators, delete \`app/api/emulate/\`, \`app/(auth)/emulated-sign-in/\`, \`components/emulated-account-picker.tsx\`, \`lib/auth/emulated-providers.ts\` and \`lib/auth/emulated-accounts.ts\`, drop the \`emulated\` branch in \`lib/auth/server.ts\`, unwrap \`withEmulate\` in \`next.config.ts\`, and remove the \`@emulators/*\` packages.
 
 \`/sign-in\` shows the provider buttons (\`components/auth-sign-in-buttons.tsx\`). \`/dashboard\` reads the session with \`auth.api.getSession\` inside \`<Suspense>\` and redirects to \`/sign-in\` when there is none; \`proxy.ts\` does the same check on the session cookie before the page renders. Guard other pages the same way.
+`
+    : "";
+
+  const databaseSection = drizzle
+    ? `
+## Database
+
+[Drizzle ORM](https://orm.drizzle.team) talks to SQLite through \`better-sqlite3\`; the database is \`sqlite.db\` in the project root (git-ignored). Import \`db\` from \`lib/db/client.ts\` in server components, route handlers and server actions. Declare tables in \`lib/db/schema.ts\` with \`sqliteTable()\` from \`drizzle-orm/sqlite-core\`.
+
+\`\`\`bash
+${run} db:push       # apply the schema straight to sqlite.db while developing
+${run} db:generate   # write a SQL migration into drizzle/
+${run} db:migrate    # run the migrations
+${run} db:studio     # browse the data
+\`\`\`
+
+To move off SQLite, change \`dialect\` and \`dbCredentials\` in \`drizzle.config.ts\` and the driver in \`lib/db/client.ts\`.
 `
     : "";
 
@@ -98,7 +125,7 @@ ${dlx} shadcn@latest add <component>
 \`components.json\` points the \`utils\` alias at \`lib/utils/cn\` and the \`hooks\` alias at \`lib/hooks\`.
 `
     : ""
-}${authSection}
+}${databaseSection}${authSection}
 ## AI agents
 
 Project rules for coding agents live in \`AGENTS.md\`. \`CLAUDE.md\` points at it. \`.claude/settings.json\` pre-approves the check, fix, typecheck and build scripts so agents can verify without prompts. Skills are installed under \`.agents/\` and \`.claude/\` via [skills.sh](https://skills.sh).

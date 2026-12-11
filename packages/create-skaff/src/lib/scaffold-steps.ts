@@ -1,8 +1,11 @@
-import { authConfigPath } from "@/lib/auth-providers";
+import { rm } from "node:fs/promises";
+import { join } from "node:path";
+import { authConfigPath, authSchemaConfigPath, authSchemaPath } from "@/lib/auth-providers";
 import { iconLibraryMeta } from "@/lib/icon-library";
 import { packageManagerCommands } from "@/lib/package-manager";
 import { projectDir } from "@/lib/scaffold-config";
 import { shadcnPresetUrl } from "@/lib/shadcn-presets";
+import { addDbScripts } from "@/lib/utils/add-db-scripts";
 import { addBaseTokens } from "@/lib/utils/add-base-tokens";
 import { addThemeTokens } from "@/lib/utils/add-theme-tokens";
 import { addTypecheckScript } from "@/lib/utils/add-typecheck-script";
@@ -10,9 +13,10 @@ import { addTypographyPlugin } from "@/lib/utils/add-typography-plugin";
 import { allowPnpmBuild } from "@/lib/utils/allow-pnpm-build";
 import { appShellFiles } from "@/lib/utils/app-shell-files";
 import { appendAuthEnv } from "@/lib/utils/append-auth-env";
-import { authFiles } from "@/lib/utils/auth-files";
+import { authFiles, authSchemaConfigSource } from "@/lib/utils/auth-files";
 import { configureShadcn } from "@/lib/utils/configure-shadcn";
 import { createLibDirs } from "@/lib/utils/create-lib-dirs";
+import { drizzleFiles } from "@/lib/utils/drizzle-files";
 import { extendGitignore } from "@/lib/utils/extend-gitignore";
 import { fixFontSansVariable } from "@/lib/utils/fix-font-sans-variable";
 import { landingFiles } from "@/lib/utils/landing-files";
@@ -59,6 +63,10 @@ export function buildScaffoldSteps(config: ScaffoldConfig): ScaffoldStep[] {
   const pm = packageManagerCommands[config.packageManager];
   const has = (id: FeatureId) => config.features.has(id);
   const shadcn = has("shadcn");
+  const drizzle = has("drizzle");
+  const allowSqliteBuild =
+    config.packageManager === "pnpm" ? [write("allow better-sqlite3 build in pnpm-workspace.yaml", () => allowPnpmBuild(dir, "better-sqlite3"))] : [];
+  const ignoreSqlite = write("ignore *.db", () => extendGitignore(dir, [{ comment: "# sqlite", patterns: ["*.db", "*.db-journal"] }]));
 
   const command = (args: string[], cwd = dir): ScaffoldAction => ({
     describe: `$ ${args.join(" ")}`,
@@ -70,7 +78,7 @@ export function buildScaffoldSteps(config: ScaffoldConfig): ScaffoldStep[] {
   const skillsStep = (pkg: SkillPackage) =>
     step(
       `skills-${pkg.id}`,
-      `AI skills: ${pkg.repo}${pkg.skills[0] === "*" ? "" : ` (${pkg.skills.join(", ")})`}`,
+      `Skills: ${pkg.repo}`,
       command([...pm.dlx, "skills@latest", "add", pkg.repo, "--skill", ...pkg.skills, "--agent", "claude-code", "codex", "-y"]),
     );
 
@@ -85,7 +93,7 @@ export function buildScaffoldSteps(config: ScaffoldConfig): ScaffoldStep[] {
   return [
     step(
       "next",
-      "Setting up Next.js + Tailwind",
+      "Next.js + Tailwind",
       sequence(
         command(
           [...pm.dlx, "create-next-app@latest", config.name, "--ts", "--tailwind", "--app", "--no-src-dir", "--import-alias", "@/*", "--yes", pm.createNextFlag],
@@ -111,7 +119,7 @@ export function buildScaffoldSteps(config: ScaffoldConfig): ScaffoldStep[] {
       ? [
           step(
             "shadcn",
-            "Setting up shadcn/ui",
+            "shadcn/ui",
             sequence(
               command([...pm.dlx, "shadcn@latest", "init", "-y", "-p", shadcnPresetUrl(config.shadcnPreset, config.iconLibrary, config.font), "--silent"]),
               write("point aliases at lib/utils/cn and lib/hooks", () => configureShadcn(dir)),
@@ -139,20 +147,47 @@ export function buildScaffoldSteps(config: ScaffoldConfig): ScaffoldStep[] {
             ]),
       ),
     ),
+    ...(drizzle
+      ? [
+          step(
+            "drizzle",
+            "Drizzle ORM (SQLite, drizzle-kit scripts)",
+            sequence(
+              ...allowSqliteBuild,
+              command([...pm.add, "drizzle-orm", "better-sqlite3"]),
+              command([...pm.addDev, "drizzle-kit", "@types/better-sqlite3"]),
+              files(drizzleFiles(has("auth"))),
+              write("add db:push, db:generate, db:migrate and db:studio to package.json", () => addDbScripts(dir)),
+              ignoreSqlite,
+            ),
+          ),
+        ]
+      : []),
     ...(has("auth")
       ? [
           step(
             "auth",
-            "Better Auth (Google + GitHub, emulated locally, member dashboard)",
-            sequence(
-              ...(config.packageManager === "pnpm" ? [write("allow better-sqlite3 build in pnpm-workspace.yaml", () => allowPnpmBuild(dir, "better-sqlite3"))] : []),
-              command([...pm.add, "better-auth", "better-sqlite3", "@emulators/adapter-next", "@emulators/google", "@emulators/github"]),
-              command([...pm.addDev, "@types/better-sqlite3"]),
-              files(authFiles(shadcn)),
-              write("append Better Auth keys to .env.local", () => appendAuthEnv(dir)),
-              write("ignore *.db", () => extendGitignore(dir, [{ comment: "# sqlite", patterns: ["*.db", "*.db-journal"] }])),
-              command([...pm.dlx, "auth@latest", "migrate", "--yes", "--config", authConfigPath]),
-            ),
+            `Better Auth (Google + GitHub, emulated locally, member dashboard${drizzle ? ", tables through Drizzle" : ""})`,
+            drizzle
+              ? sequence(
+                  command([...pm.add, "better-auth", "@emulators/adapter-next", "@emulators/google", "@emulators/github"]),
+                  // lib/auth/server.ts imports the schema, so the first generate runs from a config without a database.
+                  files({ [authSchemaConfigPath]: authSchemaConfigSource }),
+                  command([...pm.dlx, "auth@latest", "generate", "--config", authSchemaConfigPath, "--adapter", "drizzle", "--dialect", "sqlite", "--output", authSchemaPath, "--yes"]),
+                  write(`remove ${authSchemaConfigPath}`, () => rm(join(dir, authSchemaConfigPath), { force: true })),
+                  files(authFiles(shadcn, true)),
+                  write("append Better Auth keys to .env.local", () => appendAuthEnv(dir)),
+                  command([...pm.exec, "drizzle-kit", "push"]),
+                )
+              : sequence(
+                  ...allowSqliteBuild,
+                  command([...pm.add, "better-auth", "better-sqlite3", "@emulators/adapter-next", "@emulators/google", "@emulators/github"]),
+                  command([...pm.addDev, "@types/better-sqlite3"]),
+                  files(authFiles(shadcn, false)),
+                  write("append Better Auth keys to .env.local", () => appendAuthEnv(dir)),
+                  ignoreSqlite,
+                  command([...pm.dlx, "auth@latest", "migrate", "--yes", "--config", authConfigPath]),
+                ),
           ),
         ]
       : []),
@@ -178,12 +213,12 @@ export function buildScaffoldSteps(config: ScaffoldConfig): ScaffoldStep[] {
           "vscode",
           "--quiet",
         ]),
-        write("write oxlint.config.ts, oxfmt.config.ts and .vscode/settings.json", () => writeLintConfig(dir, shadcn)),
+        write("write oxlint.config.mts, oxfmt.config.mts and .vscode/settings.json", () => writeLintConfig(dir, shadcn)),
         command([...pm.dlx, "ultracite@latest", "fix"]),
       ),
     ),
     step("agents", "Claude + Codex config", write("append project rules to AGENTS.md, ensure CLAUDE.md points at it", () => writeAgentConfig(dir, config))),
-    skillsStep({ id: "next-experimental", repo: "vercel-labs/next.js-experimental", skills: ["*"] }),
+    skillsStep({ id: "next", repo: "https://github.com/vercel/next.js/tree/canary/skills", skills: ["*"] }),
     skillsStep({ id: "vercel", repo: "vercel-labs/agent-skills", skills: ["vercel-composition-patterns", "vercel-react-best-practices"] }),
     ...(shadcn ? [skillsStep({ id: "shadcn", repo: "shadcn-ui/ui", skills: ["shadcn"] })] : []),
     step(
